@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agente</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1 id="agent-name">Agente</h1>
+        <p id="agent-meta" class="meta">Conectando…</p>
+      </div>
+      <button id="new-chat" type="button" class="ghost">Nueva conversación</button>
+    </header>
+
+    <main id="messages" class="messages" aria-live="polite" aria-label="Conversación"></main>
+
+    <div id="banner" class="banner" role="alert" hidden></div>
+
+    <form id="composer" class="composer" autocomplete="off">
+      <label for="input" class="sr-only">Escribe tu mensaje</label>
+      <textarea id="input" rows="1" placeholder="Escribe tu pregunta…" maxlength="4000" required></textarea>
+      <button id="send" type="submit">Enviar</button>
+    </form>
+    <p class="footnote">Las acciones que cambian datos solo se ejecutan cuando tú las confirmas.</p>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

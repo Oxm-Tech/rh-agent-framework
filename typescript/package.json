@@ -1,0 +1,28 @@
+{
+  "name": "rh-agent-framework",
+  "version": "0.1.0",
+  "description": "Framework para agentes de IA con herramientas, base de conocimiento (RAG), confirmación humana e interfaz de chat, con un agente de ejemplo de RR. HH.",
+  "license": "MIT",
+  "author": "OXM Tech S.A. de C.V.",
+  "homepage": "https://www.oxmtech.com/",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "engines": { "node": ">=22.18" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "demo": "node examples/hr-agent/serve.ts --demo",
+    "chat": "node examples/hr-agent/run.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
+    "yaml": "^2.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}

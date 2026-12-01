@@ -1,7 +1,9 @@
 # Arquitectura
 
-El framework es pequeño a propósito: un ciclo de agente, un registro de herramientas, confirmación humana,
-memoria, configuración, bitácora y proveedores de modelo intercambiables.
+El framework es pequeño a propósito: un ciclo de agente, un registro de herramientas, una base de conocimiento (RAG),
+confirmación humana, memoria, configuración, bitácora, proveedores de modelo intercambiables, un servidor HTTP y una interfaz web.
+Está implementado en **Python** (`python/src/agent_framework`) y en **TypeScript** (`typescript/src`) con la misma estructura, el mismo
+formato de configuración y la misma API HTTP.
 
 ```
 persona ──► Agent.run() ──► LLMProvider.complete() ──► ¿pidió herramientas?
@@ -33,7 +35,11 @@ persona ──► Agent.run() ──► LLMProvider.complete() ──► ¿pidi�
 | `memory.py` | Historial en memoria con límite; el recorte nunca deja un resultado de herramienta huérfano. |
 | `config.py` | YAML por agente (`AgentConfig`) y un cargador simple de `.env`. |
 | `logs.py` | `AuditLog` (JSONL) y `redact()`. |
-| `connectors/` | Un módulo por sistema externo: `base.py`, `mock.py` (ejemplo) y `template.py` (plantilla). |
+| `connectors/` | Un módulo por sistema externo: `base`, `mock` (ejemplo) y `template` (plantilla). |
+| `knowledge` | Base de conocimiento (RAG): fragmentos por sección, BM25 + embeddings, caché y citas. Ver [conocimiento.md](conocimiento.md). |
+| `builder` | `load_blueprint` / `loadBlueprint`: del YAML a un agente listo. Una conversación = un agente nuevo que comparte proveedor, herramientas y conocimiento. |
+| `server` | Servidor HTTP mínimo (sin dependencias) con la API de [api.md](api.md) que sirve también `web/`. |
+| `web/` (raíz del repo) | Interfaz de chat genérica, compartida por las dos versiones. |
 
 ## Decisiones de diseño
 
@@ -50,7 +56,10 @@ persona ──► Agent.run() ──► LLMProvider.complete() ──► ¿pidi�
    modelo como texto (sin detalles internos) para que se corrija o lo explique.
 6. **Límites explícitos.** `max_iterations`, `max_tool_calls` (con respuesta para *todas* las llamadas, como
    exigen las APIs), la misma llamada no se repite en una respuesta y el resultado de una herramienta se recorta.
-7. **Dependencias mínimas.** Núcleo: `pyyaml`. El SDK de Anthropic se importa solo si se usa Claude.
+7. **Dependencias mínimas.** Python: `pyyaml` (el SDK de Anthropic se importa solo si se usa Claude). TypeScript: `yaml` y el SDK de Anthropic (también diferido). El servidor y los embeddings por defecto no usan nada externo.
+8. **El baúl no inventa.** La búsqueda devuelve fragmentos con su fuente o «sin resultados»; el prompt de ejemplo exige responder solo con eso.
+9. **Un front, dos backends.** La interfaz solo conoce la API HTTP; por eso funciona igual con Python o TypeScript.
+10. **Falla cerrado.** Sin `CONFIRM_KEY` el servidor solo escucha en la máquina local; las propuestas caducan y se usan una vez.
 
 ## Agregar un conector
 
@@ -67,5 +76,7 @@ persona ──► Agent.run() ──► LLMProvider.complete() ──► ¿pidi�
 - Guardas por herramienta que comprueben que los datos de una acción salieron de lo que dijo la persona.
 - Identidad y permisos por persona (quién puede confirmar qué).
 - Memoria a largo plazo con permiso explícito y caducidad.
+- Respuestas en tiempo real (streaming) en la API y en la interfaz.
+- Reordenamiento (*reranking*) de los fragmentos recuperados y búsqueda semántica con modelos de embeddings locales.
 - Tareas programadas de solo lectura (resúmenes, recordatorios) con bitácora.
 - Streaming de respuestas y una interfaz web para las tarjetas de confirmación.

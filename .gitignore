@@ -10,16 +10,20 @@ __pycache__/
 build/
 dist/
 
+# Node
+node_modules/
+
 # Entornos virtuales
 .venv/
 venv/
 env/
 
-# Registros y salidas generadas
+# Registros, cachés y salidas generadas
 logs/
 *.log
 *.jsonl
-examples/**/output/
+.cache/
+**/output/
 
 # Datos reales (este repositorio solo debe llevar datos ficticios)
 data/real/

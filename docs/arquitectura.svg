@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Arquitectura de rh-agent-framework</title>
+  <desc id="d">Una persona hace una pregunta a la interfaz web; el agente consulta el modelo de lenguaje, busca en la base de conocimiento, usa herramientas y conectores, y los cambios pasan por confirmación humana.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#667085"/>
+    </marker>
+  </defs>
+  <rect width="900" height="560" fill="#ffffff"/>
+
+  <!-- Persona usuaria -->
+  <rect x="330" y="14" width="240" height="52" rx="12" fill="#fff" stroke="#d0d5dd"/>
+  <circle cx="362" cy="34" r="5" fill="none" stroke="#667085" stroke-width="1.6"/>
+  <path d="M353,50 q9,-12 18,0" fill="none" stroke="#667085" stroke-width="1.6"/>
+  <text x="385" y="45" font-size="14" font-weight="700" fill="#1c2330">Persona usuaria</text>
+
+  <!-- Flujos hacia/desde el usuario -->
+  <line x1="450" y1="66" x2="450" y2="165" stroke="#667085" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="460" y="100" font-size="11" fill="#667085">pregunta</text>
+  <path d="M60,187 H30 V40 H328" fill="none" stroke="#667085" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text x="36" y="32" font-size="11" fill="#667085">respuesta con fuentes</text>
+
+  <!-- Infraestructura -->
+  <rect x="20" y="105" width="860" height="440" rx="16" fill="none" stroke="#98a2b3" stroke-dasharray="6 5"/>
+  <text x="868" y="123" font-size="11" fill="#667085" text-anchor="end">Tu infraestructura: tú decides dónde corre</text>
+
+  <!-- Servidor del framework -->
+  <rect x="40" y="130" width="520" height="395" rx="12" fill="#f1f3f6" stroke="#d0d5dd"/>
+  <text x="60" y="152" font-size="13" font-weight="700" fill="#475467">Servidor del framework (Python o TypeScript)</text>
+
+  <rect x="60" y="165" width="480" height="44" rx="10" fill="#fff" stroke="#d0d5dd"/>
+  <text x="300" y="192" font-size="13" font-weight="600" fill="#1c2330" text-anchor="middle">Interfaz web  ·  API HTTP</text>
+  <line x1="300" y1="209" x2="300" y2="240" stroke="#667085" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <!-- Agente -->
+  <rect x="60" y="240" width="480" height="92" rx="12" fill="#3b5bdb"/>
+  <text x="80" y="270" font-size="18" font-weight="700" fill="#fff">Agente</text>
+  <text x="80" y="291" font-size="12" fill="#dbe4ff">El modelo decide qué herramienta usar y en qué orden;</text>
+  <text x="80" y="308" font-size="12" fill="#dbe4ff">el framework la ejecuta, devuelve el resultado y repite,</text>
+  <text x="80" y="325" font-size="12" fill="#dbe4ff">con límites contra bucles. Memoria y bitácora por conversación.</text>
+
+  <!-- Flechas agente -> baúl / herramientas -->
+  <line x1="175" y1="332" x2="175" y2="380" stroke="#667085" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="184" y="360" font-size="11" fill="#667085">recupera contexto</text>
+  <line x1="425" y1="332" x2="425" y2="380" stroke="#667085" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="434" y="360" font-size="11" fill="#667085">consulta / propone</text>
+
+  <!-- Baúl -->
+  <rect x="60" y="380" width="230" height="130" rx="10" fill="#fff" stroke="#d0d5dd"/>
+  <text x="76" y="404" font-size="13" font-weight="700" fill="#1c2330">Base de conocimiento (baúl)</text>
+  <text x="76" y="426" font-size="11.5" fill="#475467">Documentos .md y .txt por secciones</text>
+  <text x="76" y="444" font-size="11.5" fill="#475467">Palabras clave + embeddings (RAG)</text>
+  <text x="76" y="462" font-size="11.5" fill="#475467">Caché de vectores y citas con fuente</text>
+  <text x="76" y="480" font-size="11.5" fill="#475467">«Sin resultados» si no hay respuesta</text>
+  <text x="76" y="499" font-size="10.5" fill="#98a2b3">políticas, manuales, procedimientos…</text>
+
+  <!-- Herramientas y conectores -->
+  <rect x="310" y="380" width="230" height="130" rx="10" fill="#fff" stroke="#d0d5dd"/>
+  <text x="326" y="404" font-size="13" font-weight="700" fill="#1c2330">Herramientas y conectores</text>
+  <rect x="326" y="416" width="94" height="26" rx="13" fill="#eef2ff" stroke="#b6c3ff"/>
+  <text x="373" y="433" font-size="11.5" fill="#3b5bdb" text-anchor="middle">Lectura</text>
+  <rect x="430" y="416" width="94" height="26" rx="13" fill="#fff7e6" stroke="#f0cf8a"/>
+  <text x="477" y="433" font-size="11.5" fill="#b7791f" text-anchor="middle">Propuesta</text>
+  <rect x="326" y="454" width="198" height="44" rx="8" fill="none" stroke="#98a2b3" stroke-dasharray="4 3"/>
+  <text x="425" y="473" font-size="11.5" fill="#475467" text-anchor="middle">Tus sistemas externos</text>
+  <text x="425" y="489" font-size="10.5" fill="#98a2b3" text-anchor="middle">API · hoja de cálculo · calendario · tickets</text>
+
+  <!-- Modelo -->
+  <rect x="660" y="130" width="200" height="190" rx="12" fill="#475467"/>
+  <text x="760" y="156" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Modelo de lenguaje</text>
+  <text x="760" y="174" font-size="10.5" fill="#d0d5dd" text-anchor="middle">solo genera texto y decide herramientas</text>
+  <rect x="676" y="190" width="168" height="52" rx="8" fill="#fff"/>
+  <text x="760" y="211" font-size="12.5" font-weight="700" fill="#1c2330" text-anchor="middle">Claude</text>
+  <text x="760" y="229" font-size="10.5" fill="#667085" text-anchor="middle">proveedor por defecto</text>
+  <rect x="676" y="252" width="168" height="52" rx="8" fill="#fff"/>
+  <text x="760" y="273" font-size="12.5" font-weight="700" fill="#1c2330" text-anchor="middle">Tu propio modelo</text>
+  <text x="760" y="291" font-size="10.5" fill="#667085" text-anchor="middle">cualquier API compatible con OpenAI</text>
+  <line x1="540" y1="262" x2="660" y2="262" stroke="#667085" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="600" y="256" font-size="10.5" fill="#667085" text-anchor="middle">prompt + contexto</text>
+  <line x1="660" y1="298" x2="540" y2="298" stroke="#667085" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="600" y="314" font-size="10.5" fill="#667085" text-anchor="middle">respuesta / herramienta</text>
+
+  <!-- Confirmación humana -->
+  <rect x="660" y="360" width="200" height="150" rx="12" fill="#ecfdf3" stroke="#1f9d6b" stroke-width="1.5"/>
+  <text x="760" y="386" font-size="13" font-weight="700" fill="#067647" text-anchor="middle">Confirmación humana</text>
+  <text x="760" y="408" font-size="11" fill="#344054" text-anchor="middle">Las propuestas esperan</text>
+  <text x="760" y="424" font-size="11" fill="#344054" text-anchor="middle">el clic de una persona.</text>
+  <text x="760" y="446" font-size="11" fill="#344054" text-anchor="middle">Sirven una sola vez,</text>
+  <text x="760" y="462" font-size="11" fill="#344054" text-anchor="middle">caducan y quedan</text>
+  <text x="760" y="478" font-size="11" fill="#344054" text-anchor="middle">en la bitácora.</text>
+  <text x="760" y="500" font-size="10.5" font-weight="700" fill="#067647" text-anchor="middle">El modelo no puede confirmar</text>
+  <line x1="540" y1="429" x2="660" y2="429" stroke="#1f9d6b" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="600" y="423" font-size="10.5" fill="#667085" text-anchor="middle">propuesta</text>
+</svg>

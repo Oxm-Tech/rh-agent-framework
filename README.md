@@ -1,132 +1,176 @@
 # rh-agent-framework
 
-Framework mínimo para construir **agentes de IA que usan herramientas y piden confirmación humana**
-antes de cambiar nada. Incluye un agente de ejemplo de Recursos Humanos que funciona con datos ficticios.
+Framework para construir **agentes de IA que buscan en tu base de conocimiento, usan herramientas y piden confirmación
+humana antes de cambiar nada**. Trae interfaz de chat lista para usar, dos modelos de ejemplo (Claude y el tuyo) y un agente
+de ejemplo de Recursos Humanos con datos ficticios. Disponible en **Python** y en **TypeScript**, con la misma configuración
+y la misma API: un solo front sirve para las dos.
 
-> **In short (English):** a small Python framework for tool-using AI agents. The model decides which tool to
-> call and in what order; read-only tools run on their own, while anything that changes data is only a
-> *proposal* that a human must confirm. Ships with a Claude provider, a "bring your own model" provider for
-> any OpenAI-compatible endpoint, a conversation memory, structured audit logs with redaction, a connector
-> system, and a runnable HR example with fictional data. MVP, MIT licensed.
+> **In short (English):** a framework for AI agents that search your knowledge base (hybrid keyword + embeddings RAG with
+> citations), call tools, and require **human confirmation** before changing anything. Includes a ready-to-use chat UI, a
+> Claude provider and a "bring your own model" provider for any OpenAI-compatible endpoint, in both **Python** and
+> **TypeScript** with an identical config format and HTTP API. Ships with an HR example agent using fictional data.
+> MIT licensed. Plug in your model, configure your tools, and you have a working agent.
 
-## Qué es y para qué sirve
+## Qué incluye
 
-Muchos asistentes responden bien, pero dan miedo cuando pueden *hacer* cosas. Este framework resuelve eso con
-una regla simple: **el modelo propone, una persona decide**.
+| Pieza | Qué hace |
+|---|---|
+| **Ciclo del agente** | El modelo **decide** qué herramienta usar y en qué orden; el framework las ejecuta, devuelve el resultado y repite, con límites contra bucles. |
+| **Base de conocimiento (el «baúl»)** | Lee una carpeta de documentos, los parte por secciones y los busca con **palabras clave + embeddings** (RAG híbrido), citando la fuente y diciendo «sin resultados» cuando no hay respuesta. Caché de embeddings incluida. |
+| **Confirmación humana** | Las herramientas solo **proponen** cambios; una persona los confirma con un botón. Cada propuesta sirve una vez, caduca y queda en la bitácora. |
+| **Dos modelos** | **Claude** (por defecto) o **tu propio modelo** detrás de cualquier API compatible con OpenAI. Se cambia en el YAML. |
+| **Interfaz web** | Chat genérico y accesible (`web/`): respuestas con fuentes, herramientas usadas y tarjetas de confirmación. Lo mejoras a tu gusto. |
+| **Memoria y bitácora** | Historial con límite y registro de cada paso con redacción de claves, correos y números. |
+| **Conectores** | Un módulo por sistema externo; incluye uno simulado y una plantilla. |
 
-- El modelo **elige** qué herramienta usar y en qué orden (no hay palabras clave escritas a mano).
-- Las herramientas de **lectura** se ejecutan solas.
-- Las herramientas que **cambian algo** solo preparan una *propuesta*: qué se va a hacer, con qué datos, qué
-  dispara y qué conviene revisar. Nada ocurre hasta que una persona la **confirma**; cada propuesta sirve una sola
-  vez, caduca y queda en la bitácora.
-- Hay límites (iteraciones, llamadas a herramientas, tamaño de la memoria) para evitar bucles y gastos de más.
+## Arquitectura
 
-## Instalación y primer uso (menos de 5 minutos)
+![Arquitectura de rh-agent-framework: persona usuaria, interfaz web y API, agente, modelo (Claude o el tuyo), base de conocimiento, herramientas y conectores, y confirmación humana](docs/arquitectura.svg)
 
-Necesitas Python 3.10 o superior.
+Una persona pregunta desde la interfaz web; el **agente** consulta al **modelo**, que decide si buscar en el **baúl** o usar una
+**herramienta**. Las herramientas de lectura responden al instante; las de **propuesta** se detienen en la **confirmación humana**
+y solo cambian algo si una persona las confirma. Todo corre en tu infraestructura: el framework no envía datos a otro lugar que
+no sea el modelo que tú elijas.
+
+## Empieza en 5 minutos
+
+Elige tu lenguaje. En los dos, el **modo demo** funciona **sin ninguna clave** (un modelo simulado) para que veas todo el ciclo antes de conectar uno real.
+
+**Python** (3.10 o superior)
 
 ```bash
-git clone <URL-DE-TU-REPOSITORIO> rh-agent-framework
-cd rh-agent-framework
+cd python
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-cp .env.example .env          # y escribe tu ANTHROPIC_API_KEY en .env
-python examples/hr_agent/run.py
+python examples/hr_agent/serve.py --demo        # abre http://127.0.0.1:8000
 ```
 
-¿Sin clave todavía? Prueba el ciclo completo con respuestas guionadas (no llama a ninguna API):
+**TypeScript** (Node 22.18 o superior)
 
 ```bash
-python examples/hr_agent/run.py --demo
+cd typescript
+npm install
+npm run demo                                    # abre http://127.0.0.1:8000
 ```
 
-Ejemplos para escribirle: «¿Cuántos días de vacaciones tiene EJ-001?», «¿Cuál es la política de trabajo remoto?»,
-«Registra vacaciones para EJ-001 del 2027-01-11 al 2027-01-15». En ese último caso verás una tarjeta con la
-propuesta y la terminal te preguntará si confirmas (`s`/`n`).
+Prueba en el chat: «¿Cuál es la política de trabajo remoto?» (busca en el baúl y cita la fuente),
+«¿Cuántos días de vacaciones tiene EJ-001?» y «Registra vacaciones para EJ-001 del 2027-01-11 al 2027-01-15» (te muestra
+una tarjeta y **solo se registra si la confirmas**).
 
-> **Los datos del ejemplo son ficticios.** Los empleados («Empleado Ejemplo 1…»), los ids y las políticas están
-> inventados y no corresponden a ninguna persona ni empresa reales.
+### Conecta tu modelo
 
-## Dos modelos: Claude o el tuyo
+```bash
+cp .env.example .env       # y completa lo que uses
+```
 
-| Proveedor | Cómo se elige | Variables de entorno |
-|---|---|---|
-| **Claude** (predeterminado) | `provider: anthropic` en el YAML | `ANTHROPIC_API_KEY`, y opcional `ANTHROPIC_MODEL` |
-| **Tu propio modelo** | `provider: openai_compatible` en el YAML | `CUSTOM_LLM_BASE_URL`, `CUSTOM_LLM_MODEL`, y `CUSTOM_LLM_API_KEY` si tu servidor la pide |
+- **Claude:** escribe `ANTHROPIC_API_KEY` en `.env` (opcional `ANTHROPIC_MODEL`) y arranca **sin** `--demo`.
+- **Tu propio modelo:** en `examples/hr-agent/config.yaml` pon `provider: openai_compatible` y define `CUSTOM_LLM_BASE_URL` y
+  `CUSTOM_LLM_MODEL` (y `CUSTOM_LLM_API_KEY` si tu servidor la pide). Sirve cualquier servidor con la API de *chat completions* de
+  OpenAI: modelos locales, gateways, otros proveedores. Si necesitas algo distinto, implementa la interfaz `LLMProvider`
+  (un solo método, `complete`).
 
-Cualquier servidor que hable la API de *chat completions* de OpenAI sirve (modelos locales, gateways, otros
-proveedores). Si necesitas otra cosa, implementa la clase `LLMProvider` (un solo método, `complete`).
+## La base de conocimiento (el «baúl»)
 
-## Usar el framework en tu código
+Apunta el YAML a una carpeta con documentos `.md` o `.txt` y el agente gana una herramienta `buscar_en_conocimiento`:
+
+```yaml
+knowledge:
+  path: knowledge          # carpeta de documentos, relativa al YAML
+  top_k: 4                 # cuántos fragmentos devuelve cada búsqueda
+  max_chars: 3500          # presupuesto de texto que se le pasa al modelo
+  embeddings: hashing      # hashing (sin dependencias) | openai_compatible (embeddings reales)
+```
+
+Cómo busca: **1)** parte cada documento por sus títulos (y por párrafos si la sección es larga); **2)** puntúa por palabras clave
+(BM25) y por similitud de embeddings; **3)** combina ambos rankings (*Reciprocal Rank Fusion*) y descarta lo poco relevante;
+**4)** devuelve fragmentos numerados con su fuente, dentro de un presupuesto de caracteres, para que el modelo cite. Si nada es
+relevante responde «sin resultados» para que el modelo no invente. Los vectores se guardan en una caché por contenido.
+
+El modo `hashing` captura parecido de vocabulario pero no entiende sinónimos; para búsqueda semántica real usa
+`embeddings: openai_compatible` (variables `CUSTOM_EMBEDDINGS_*` en `.env.example`) o implementa `Embedder`.
+Más detalle en [docs/conocimiento.md](docs/conocimiento.md).
+
+## Crea tu propio agente
+
+1. **Copia** `examples/hr-agent/` y edita `config.yaml`: nombre, `system_prompt`, proveedor, herramientas activas, base de
+   conocimiento y atajos de ejemplo.
+2. **Escribe tus herramientas.** Solo hay dos tipos, a propósito: **lectura** (consulta y devuelve texto) y **propuesta** (devuelve
+   qué va a cambiar y se ejecuta solo si una persona confirma). No existe una herramienta que escriba directo.
+3. **Arma el agente** con una llamada y sírvelo.
+
+Python:
 
 ```python
-from agent_framework import (Agent, ToolRegistry, create_provider, load_agent_config,
-                             object_schema, tool)
+from agent_framework import ProposalSpec, Tool, ToolKind, load_blueprint, object_schema, serve
 
-@tool(description="Suma dos números",
-      parameters=object_schema({"a": {"type": "number"}, "b": {"type": "number"}}, ["a", "b"]))
-def sumar(a, b):
-    return str(a + b)
+def saldo(empleado_id: str) -> str:
+    return f"{empleado_id}: 8 días disponibles"          # lee de tu sistema
 
-config = load_agent_config("mi_agente/config.yaml")
-agent = Agent(provider=create_provider(config.provider, config.model),
-              registry=ToolRegistry([sumar]), config=config)
+tools = [Tool(name="consultar_saldo", description="Días de vacaciones disponibles de un empleado",
+              parameters=object_schema({"empleado_id": {"type": "string"}}, ["empleado_id"]), func=saldo)]
 
-result = agent.run("¿Cuánto es 2 + 3?")
-print(result.text)
-for proposal in result.proposals:        # solo si usaste herramientas PROPOSE
-    print(proposal.title, proposal.details)
-    agent.confirm(proposal.id)           # <- únicamente cuando una PERSONA lo aprobó
+blueprint = load_blueprint("mi_agente/config.yaml", tools=tools)
+serve(blueprint, web_dir="web")                          # http://127.0.0.1:8000
 ```
 
-## Cómo crear un agente nuevo
+TypeScript:
 
-1. Crea una carpeta con un `config.yaml` (copia `examples/hr_agent/config.yaml`): nombre, `system_prompt`,
-   proveedor, modelo, lista de `tools` activas y límites.
-2. Escribe sus herramientas. Hay dos tipos:
-   - `ToolKind.READ` (por defecto): consulta algo y devuelve texto.
-   - `ToolKind.PROPOSE`: devuelve un `ProposalSpec` (título, detalles, avisos, efectos y la función `execute`).
-     **No existe una herramienta que escriba directamente a propósito.**
-3. Regístralas en un `ToolRegistry` y arma el `Agent` (ver `examples/hr_agent/run.py`).
-4. Pruébalo con `MockProvider` (un guion de respuestas) para no gastar llamadas a la API.
+```ts
+import { loadBlueprint, objectSchema, serve } from "./src/index.ts";
 
-## Cómo agregar un conector
+const tools = [{ name: "consultar_saldo", kind: "read" as const,
+  description: "Días de vacaciones disponibles de un empleado",
+  parameters: objectSchema({ empleado_id: { type: "string" } }, ["empleado_id"]),
+  func: ({ empleado_id }: { empleado_id: string }) => `${empleado_id}: 8 días disponibles` }];
 
-Un conector es un módulo que agrupa las herramientas de **un** sistema externo (una API, una hoja de cálculo
-en línea, un calendario, un sistema de tickets…). Mira `src/agent_framework/connectors/`:
+const blueprint = await loadBlueprint("mi_agente/config.yaml", { tools });
+await serve(blueprint, { webDir: "web" });
+```
 
-- `mock.py` es el conector de ejemplo (un sistema simulado en memoria).
-- `template.py` es la plantilla comentada para uno nuevo.
+Una herramienta de **propuesta** devuelve un `ProposalSpec` (título, detalles, efectos, advertencias y la función `execute`).
+Mira `examples/hr-agent` y `python/examples/hr_agent/tools` o `typescript/examples/hr-agent/tools.ts`.
 
-En resumen: hereda de `Connector`, lee credenciales de variables de entorno (agrega sus nombres, sin valores, a
-`.env.example`), expón consultas como `READ` y cualquier cambio como `PROPOSE`, y regístralo con
-`registry.register_connector(MiConector())`. **El MVP no incluye conectores reales.**
+## Conectores
+
+Un conector agrupa las herramientas de **un** sistema externo (una API, una hoja de cálculo en línea, un calendario, un sistema
+de tickets…). Hay uno simulado y una plantilla comentada en cada lenguaje (`connectors/mock` y `connectors/template`).
+Reglas: credenciales en variables de entorno, consultas como lectura y **todo cambio como propuesta**. **El framework no incluye
+conectores reales.** Guía en [docs/arquitectura.md](docs/arquitectura.md).
+
+## La interfaz y la API
+
+`web/` es un chat sin dependencias (HTML, CSS y JS): lo sirve el propio servidor, funciona con las dos versiones y lo puedes
+reemplazar por el tuyo. La API es pequeña (`/api/info`, `/api/chat`, confirmar y cancelar propuestas) y está en
+[docs/api.md](docs/api.md).
+
+## Seguridad
+
+- El servidor escucha en `127.0.0.1` por defecto. Para exponerlo (`--host 0.0.0.0`) **debes** definir `CONFIRM_KEY`: sin ella no arranca.
+- **Confirmar** es la única acción que cambia datos y siempre la hace una persona; el modelo no puede llamarla.
+- Las claves se leen solo de variables de entorno; `.env` está en `.gitignore`. La bitácora redacta claves, correos y números largos.
+- Límites de tamaño de petición y de conversaciones, y los errores internos no se exponen.
+- Las acciones pueden tener efectos reales según las herramientas que conectes: revisa qué dispara cada propuesta y no uses datos
+  reales en los ejemplos.
 
 ## Estructura
 
 ```
-src/agent_framework/   núcleo: agent, approvals, memory, config, logs, llm/, tools/, connectors/
-examples/hr_agent/     agente de RR. HH. de ejemplo (config.yaml, tools/, data/ ficticios, run.py)
-tests/                 pytest, con un proveedor de modelo simulado (no se llama a ninguna API)
-docs/arquitectura.md   cómo encaja todo
+python/        versión de Python (src/agent_framework, tests, examples/hr_agent)
+typescript/    versión de TypeScript (src, test, examples/hr-agent)
+web/           interfaz de chat genérica, compartida
+examples/hr-agent/   configuración, datos y documentos FICTICIOS del agente de ejemplo, compartidos
+docs/          arquitectura, API HTTP y base de conocimiento
 ```
 
 ## Pruebas
 
 ```bash
-pytest
+cd python && pytest              # 86 pruebas, con un modelo simulado
+cd typescript && npm test        # 56 pruebas, con un modelo simulado
 ```
 
-Los tests no llaman a la API real: usan un proveedor simulado.
+Ninguna prueba llama a una API real. Una prueba de paridad comprueba que las dos versiones generan los mismos embeddings.
 
-## Seguridad
+## Licencia y autoría
 
-- Las claves se leen **solo** de variables de entorno; `.env` está en `.gitignore`.
-- La bitácora redacta claves, tokens, correos y números largos antes de escribir.
-- Las acciones requieren confirmación humana, caducan y solo se ejecutan una vez.
-- Cambiar datos reales de personas es responsabilidad de quien conecte sus propios sistemas: revisa qué avisos
-  dispara cada propuesta y no uses datos reales en los ejemplos.
-
-## Licencia
-
-MIT. Ver [LICENSE](LICENSE).
+MIT. Ver [LICENSE](LICENSE). Copyright © 2026 **OXM Tech S.A. de C.V.** — <https://www.oxmtech.com/>

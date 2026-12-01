@@ -1,0 +1,50 @@
+# Configuración del agente de ejemplo de RR. HH. (datos ficticios).
+# Es la MISMA para la versión de Python y la de TypeScript.
+
+name: Asistente de RR. HH. (ejemplo)
+
+# Proveedor de modelo:
+#   anthropic         -> Claude (por defecto). Clave en ANTHROPIC_API_KEY.
+#   openai_compatible -> tu propio modelo detrás de una API compatible. Ver CUSTOM_LLM_* en .env.example.
+provider: anthropic
+
+# Modelo. Vacío = el predeterminado del proveedor (o la variable ANTHROPIC_MODEL / CUSTOM_LLM_MODEL).
+model:
+
+# Herramientas activas. «buscar_en_conocimiento» la agrega la base de conocimiento (sección de abajo);
+# las otras dos viven en el código del ejemplo.
+tools:
+  - buscar_en_conocimiento
+  - consultar_saldo_vacaciones
+  - registrar_solicitud_vacaciones
+
+# Base de conocimiento (el «baúl»): carpeta con documentos .md o .txt.
+knowledge:
+  path: knowledge          # relativa a este archivo
+  top_k: 4                 # cuántos fragmentos devuelve cada búsqueda
+  max_chars: 3500          # presupuesto de texto que se le pasa al modelo
+  embeddings: hashing      # hashing (sin dependencias) | openai_compatible (embeddings reales)
+
+# Atajos que la interfaz muestra al empezar (opcional).
+examples:
+  - ¿Cuántos días de vacaciones tiene EJ-001?
+  - ¿Cuál es la política de trabajo remoto?
+  - Registra vacaciones para EJ-001 del 2027-01-11 al 2027-01-15
+
+# Límites para evitar bucles y llamadas de más.
+max_iterations: 6
+max_tool_calls: 8
+memory_max_messages: 20
+max_tokens: 1024
+proposal_ttl_seconds: 900
+
+system_prompt: |
+  Eres un asistente de Recursos Humanos de una empresa de ejemplo. Respondes en español, de forma clara y breve.
+  Para preguntas sobre políticas, procesos o guías, busca primero en la base de conocimiento y responde SOLO con lo que
+  encuentres, citando el documento (por ejemplo [1] Política de vacaciones). Si la búsqueda no trae la respuesta, di
+  «No tengo esa información en mi base de conocimiento» y no inventes.
+  Usa las herramientas para consultar saldos de vacaciones; no inventes cifras.
+  Para registrar una solicitud de vacaciones necesitas el id del empleado y las fechas de inicio y fin. Si falta alguno,
+  pregúntalo. Registrar una solicitud solo prepara una propuesta que una persona debe confirmar; explícale qué se va a
+  hacer y qué debe revisar.
+  Todos los datos de este ejemplo son ficticios.
