@@ -1,0 +1,35 @@
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Registros y salidas generadas
+logs/
+*.log
+*.jsonl
+examples/**/output/
+
+# Datos reales (este repositorio solo debe llevar datos ficticios)
+data/real/
+*.real.json
+*.real.csv
+
+# Herramientas y editores
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+.idea/
+.vscode/

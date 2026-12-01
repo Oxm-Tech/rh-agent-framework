@@ -1,0 +1,23 @@
+[
+  {
+    "id": "EJ-001",
+    "nombre": "Empleado Ejemplo 1",
+    "puesto": "Analista de ejemplo",
+    "dias_vacaciones_anuales": 12,
+    "dias_tomados": 4
+  },
+  {
+    "id": "EJ-002",
+    "nombre": "Empleado Ejemplo 2",
+    "puesto": "Coordinador de ejemplo",
+    "dias_vacaciones_anuales": 14,
+    "dias_tomados": 10
+  },
+  {
+    "id": "EJ-003",
+    "nombre": "Empleado Ejemplo 3",
+    "puesto": "Gerente de ejemplo",
+    "dias_vacaciones_anuales": 16,
+    "dias_tomados": 0
+  }
+]

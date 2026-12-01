@@ -1,0 +1,32 @@
+# Configuración del agente de ejemplo de RR. HH. (datos ficticios).
+
+name: Asistente de RR. HH. (ejemplo)
+
+# Proveedor de modelo:
+#   anthropic         -> Claude (por defecto). Clave en ANTHROPIC_API_KEY.
+#   openai_compatible -> tu propio modelo detrás de una API compatible. Ver CUSTOM_LLM_* en .env.example.
+provider: anthropic
+
+# Modelo. Vacío = el predeterminado del proveedor (o la variable ANTHROPIC_MODEL / CUSTOM_LLM_MODEL).
+model:
+
+# Herramientas activas (deben estar registradas en run.py).
+tools:
+  - consultar_saldo_vacaciones
+  - consultar_politica
+  - registrar_solicitud_vacaciones
+
+# Límites para evitar bucles y llamadas de más.
+max_iterations: 6
+max_tool_calls: 8
+memory_max_messages: 20
+max_tokens: 1024
+proposal_ttl_seconds: 900
+
+system_prompt: |
+  Eres un asistente de Recursos Humanos de una empresa de ejemplo. Respondes en español, de forma clara y breve.
+  Usas las herramientas para consultar saldos de vacaciones y políticas internas; no inventes cifras ni reglas.
+  Para registrar una solicitud de vacaciones necesitas el id del empleado y las fechas de inicio y fin.
+  Si falta alguno de esos datos, pregúntalo. Registrar una solicitud solo prepara una propuesta que una persona
+  debe confirmar; explícale qué se va a hacer y qué debe revisar.
+  Todos los datos de este ejemplo son ficticios.
